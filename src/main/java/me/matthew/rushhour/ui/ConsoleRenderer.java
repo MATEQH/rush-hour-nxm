@@ -21,33 +21,37 @@ public class ConsoleRenderer {
 
         for (Vehicle v : state.getVehicles().values()) {
             for (Coordinate coord : v.getOccupiedCoordinates()) {
-                grid[coord.getRow()][coord.getCol()] = v.getId();
+                grid[coord.row()][coord.col()] = v.id();
             }
         }
 
         StringBuilder sb = new StringBuilder();
-        sb.append("    ");
+        sb.append("                ");
         for (int c = 0; c < cols; c++) {
-            sb.append('a' + c).append(' ');
+            sb.append((char) ('a' + c)).append(' ');
         }
-        sb.append("\n +-").repeat("--", cols).append("+\n");
+        sb.append("\n              +-").append("--".repeat(cols)).append("+\n");
 
         for (int r = 0; r < rows; r++) {
             boolean leftAiExit = state.getAiExit() != null
-                    && state.getAiExit().getExitCoordinate().getRow() == r
-                    && state.getAiExit().getExitCoordinate().getCol() == 0;
+                    && state.getAiExit().exitCoordinate().row() == r
+                    && state.getAiExit().exitCoordinate().col() == 0;
 
             boolean rightHumanExit = state.getHumanExit() != null
-                    && state.getHumanExit().getExitCoordinate().getRow() == r
-                    && state.getHumanExit().getExitCoordinate().getCol() == cols - 1;
+                    && state.getHumanExit().exitCoordinate().row() == r
+                    && state.getHumanExit().exitCoordinate().col() == cols - 1;
 
-            sb.append(String.format("%2d", r + 1)).append(leftAiExit ? "< " : "| ");
+            String leftPrefix = leftAiExit ? "[B kijárat] " : "            ";
+            sb.append(leftPrefix)
+                    .append(String.format("%2d", r + 1))
+                    .append(leftAiExit ? "< " : "| ");
+
             for (int c = 0; c < cols; c++) {
                 sb.append(grid[r][c]).append(' ');
             }
             sb.append(rightHumanExit ? "> [A kijárat]\n" : "|\n");
         }
-        sb.append("  +-").repeat("--", cols).append("+\n");
+        sb.append("              +-").append("--".repeat(cols)).append("+\n");
 
         return sb.toString();
     }

@@ -21,7 +21,7 @@ public enum Direction {
             case "D", "DOWN", "LE" -> DOWN;
             case "L", "LEFT", "BAL" -> LEFT;
             case "R", "RIGHT", "JOBB" -> RIGHT;
-            default -> throw new IllegalArgumentException("Ismeretlen irány (UP/DOWN/LEFT/RIGHT): " + code);
+            default -> throw new IllegalArgumentException("Ismeretlen irány (U/D/L/R): " + code);
         };
     }
 }

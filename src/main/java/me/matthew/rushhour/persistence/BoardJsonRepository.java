@@ -48,7 +48,7 @@ public class BoardJsonRepository {
 
     public BoardState createDefault6x12Board() {
         Map<Character, Vehicle> vehicles = new LinkedHashMap<>();
-        ;
+
         vehicles.put('A', new Vehicle('A', new Coordinate(2, 1), 2, Orientation.HORIZONTAL));
         vehicles.put('B', new Vehicle('B', new Coordinate(3, 9), 2, Orientation.HORIZONTAL));
         vehicles.put('C', new Vehicle('C', new Coordinate(1, 4), 3, Orientation.VERTICAL));

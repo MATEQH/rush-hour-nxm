@@ -17,7 +17,9 @@ public class RandomAiPlayer {
 
         for (char id : vehicleIds) {
             List<GameEngine.MoveOption> moves = engine.getValidMovesForVehicle(state, id);
-            if (!moves.isEmpty()) return Optional.of(moves.get(random.nextInt(moves.size())));
+            if (!moves.isEmpty()) {
+                return Optional.of(moves.get(random.nextInt(moves.size())));
+            }
         }
 
         return Optional.empty();
