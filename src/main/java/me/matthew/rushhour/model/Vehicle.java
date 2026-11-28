@@ -1,6 +1,7 @@
 package me.matthew.rushhour.model;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Value;
 import lombok.extern.jackson.Jacksonized;
@@ -11,6 +12,7 @@ import java.util.List;
 @Value
 @Builder(toBuilder = true)
 @Jacksonized
+@AllArgsConstructor
 public class Vehicle {
 
     char id;
