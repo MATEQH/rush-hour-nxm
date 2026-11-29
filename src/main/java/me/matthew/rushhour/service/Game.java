@@ -127,6 +127,5 @@ public class Game {
         System.out.println("GYŐZTES: " + winnerName + "!");
         highScoreRepo.recordWin(winnerName);
         System.out.println(renderer.renderHighScores(highScoreRepo.getTopScores()));
-        start();
     }
 }
