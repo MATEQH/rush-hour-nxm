@@ -26,10 +26,7 @@ public class Game {
     public void start() {
         Scanner scanner = new Scanner(System.in);
         System.out.print("Add meg a játékosneved: ");
-        String playerName = scanner.nextLine().trim();
-        if (playerName.isEmpty()) {
-            playerName = "Jatekos";
-        }
+        String playerName = readPlayerName(scanner);
 
         BoardState state = selectInitialBoard(scanner);
 
@@ -102,6 +99,20 @@ public class Game {
             } catch (Exception e) {
                 log.error("Hiba: {}", e.getMessage());
             }
+        }
+    }
+
+    private String readPlayerName(Scanner scanner) {
+        while (true) {
+            System.out.print("Add meg a játékosneved: ");
+            String name = scanner.nextLine().trim();
+
+            if (name.equalsIgnoreCase("AI")) {
+                System.out.println("Az 'AI' név nem választható, mert az ellenfelet jelöli. Kérlek, adj meg másik nevet!");
+                continue;
+            }
+
+            return name.isEmpty() ? "Jatekos" : name;
         }
     }
 
