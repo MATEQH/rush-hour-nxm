@@ -25,7 +25,6 @@ public class Game {
 
     public void start() {
         Scanner scanner = new Scanner(System.in);
-        System.out.print("Add meg a játékosneved: ");
         String playerName = readPlayerName(scanner);
 
         BoardState state = selectInitialBoard(scanner);
