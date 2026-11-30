@@ -1,6 +1,6 @@
 package me.matthew.rushhour;
 
-import me.matthew.rushhour.persistence.BoardJsonRepository;
+import me.matthew.rushhour.persistence.BoardRepository;
 import me.matthew.rushhour.persistence.HighScoreRepository;
 import me.matthew.rushhour.service.Game;
 import me.matthew.rushhour.service.GameEngine;
@@ -16,12 +16,12 @@ public class Main {
         Random random = new Random();
         GameEngine engine = new GameEngine();
         RandomAiPlayer aiPlayer = new RandomAiPlayer(engine, random);
-        BoardJsonRepository jsonRepository = new BoardJsonRepository();
+        BoardRepository boardRepository = new BoardRepository();
         RandomBoardGenerator boardGenerator = new RandomBoardGenerator(random);
         HighScoreRepository highScoreRepository = new HighScoreRepository();
         ConsoleRenderer renderer = new ConsoleRenderer();
 
-        Game game = new Game(engine, aiPlayer, jsonRepository, boardGenerator, highScoreRepository, renderer);
+        Game game = new Game(engine, aiPlayer, boardRepository, boardGenerator, highScoreRepository, renderer);
         game.start();
     }
 }

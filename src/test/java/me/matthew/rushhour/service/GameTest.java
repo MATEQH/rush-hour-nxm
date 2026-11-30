@@ -5,7 +5,7 @@ import me.matthew.rushhour.model.Coordinate;
 import me.matthew.rushhour.model.ExitPoint;
 import me.matthew.rushhour.model.Orientation;
 import me.matthew.rushhour.model.Vehicle;
-import me.matthew.rushhour.persistence.BoardJsonRepository;
+import me.matthew.rushhour.persistence.BoardRepository;
 import me.matthew.rushhour.persistence.HighScoreRepository;
 import me.matthew.rushhour.ui.ConsoleRenderer;
 import org.junit.jupiter.api.Test;
@@ -28,7 +28,7 @@ import static org.mockito.Mockito.when;
 class GameTest {
 
     @Mock
-    private BoardJsonRepository jsonRepo;
+    private BoardRepository textRepo;
 
     @Mock
     private RandomBoardGenerator boardGenerator;
@@ -52,7 +52,7 @@ class GameTest {
         when(boardGenerator.generate6x12Board()).thenReturn(board);
         when(highScoreRepo.getTopScores()).thenReturn(Map.of("TesztElek", 1));
 
-        Path savePath = tempDir.resolve("save.json");
+        Path savePath = tempDir.resolve("save.txt");
         String simulatedInput = String.join("\n",
                 "TesztElek",
                 "2",
@@ -65,7 +65,7 @@ class GameTest {
         InputStream originalIn = System.in;
         try {
             System.setIn(new ByteArrayInputStream(simulatedInput.getBytes(StandardCharsets.UTF_8)));
-            Game game = new Game(new GameEngine(), aiPlayer, jsonRepo, boardGenerator, highScoreRepo, new ConsoleRenderer());
+            Game game = new Game(new GameEngine(), aiPlayer, textRepo, boardGenerator, highScoreRepo, new ConsoleRenderer());
             game.start();
         } finally {
             System.setIn(originalIn);
@@ -82,18 +82,18 @@ class GameTest {
                 .vehicles(Map.of('A', new Vehicle('A', new Coordinate(2, 1), 2, Orientation.HORIZONTAL)))
                 .build();
 
-        when(jsonRepo.loadOrDefault(any())).thenReturn(board);
+        when(textRepo.loadOrDefault(any())).thenReturn(board);
 
         String simulatedInput = "\n1\n\nEXIT\n";
         InputStream originalIn = System.in;
         try {
             System.setIn(new ByteArrayInputStream(simulatedInput.getBytes(StandardCharsets.UTF_8)));
-            Game game = new Game(new GameEngine(), aiPlayer, jsonRepo, boardGenerator, highScoreRepo, new ConsoleRenderer());
+            Game game = new Game(new GameEngine(), aiPlayer, textRepo, boardGenerator, highScoreRepo, new ConsoleRenderer());
             game.start();
         } finally {
             System.setIn(originalIn);
         }
 
-        verify(jsonRepo).loadOrDefault(Path.of("board.json"));
+        verify(textRepo).loadOrDefault(Path.of("board.txt"));
     }
 }

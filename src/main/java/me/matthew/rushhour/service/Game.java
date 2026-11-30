@@ -1,9 +1,10 @@
 package me.matthew.rushhour.service;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import me.matthew.rushhour.model.BoardState;
 import me.matthew.rushhour.model.Direction;
-import me.matthew.rushhour.persistence.BoardJsonRepository;
+import me.matthew.rushhour.persistence.BoardRepository;
 import me.matthew.rushhour.persistence.HighScoreRepository;
 import me.matthew.rushhour.ui.ConsoleRenderer;
 
@@ -11,12 +12,13 @@ import java.nio.file.Path;
 import java.util.Optional;
 import java.util.Scanner;
 
+@Slf4j
 @RequiredArgsConstructor
 public class Game {
 
     private final GameEngine engine;
     private final RandomAiPlayer aiPlayer;
-    private final BoardJsonRepository jsonRepo;
+    private final BoardRepository boardRepo;
     private final RandomBoardGenerator boardGenerator;
     private final HighScoreRepository highScoreRepo;
     private final ConsoleRenderer renderer;
@@ -34,8 +36,8 @@ public class Game {
         System.out.println("\n=== RUSH HOUR NxM (Humán [A] vs AI [B]) ===");
         System.out.println("Parancsok:");
         System.out.println("  <Jármű> <Irány: U/D/L/R> <Lépésszám>  (pl.: A R 3)");
-        System.out.println("  SAVE <fájlnév.json>  - Állás mentése JSON fájlba");
-        System.out.println("  LOAD <fájlnév.json>  - Állás betöltése JSON fájlból");
+        System.out.println("  SAVE <fájlnév.txt>   - Állás mentése TXT fájlba");
+        System.out.println("  LOAD <fájlnév.txt>   - Állás betöltése TXT fájlból");
         System.out.println("  SCORES               - High Score táblázat");
         System.out.println("  EXIT                 - Kilépés\n");
 
@@ -62,13 +64,13 @@ public class Game {
             try {
                 String[] parts = input.split("\\s+");
                 if (parts.length == 2 && parts[0].equalsIgnoreCase("SAVE")) {
-                    jsonRepo.saveToJson(state, Path.of(parts[1]));
-                    System.out.println("Állás elmentve JSON-be: " + parts[1]);
+                    boardRepo.saveToText(state, Path.of(parts[1]));
+                    System.out.println("Állás elmentve TXT-be: " + parts[1]);
                     continue;
                 }
                 if (parts.length == 2 && parts[0].equalsIgnoreCase("LOAD")) {
-                    state = jsonRepo.loadFromJson(Path.of(parts[1]));
-                    System.out.println("Állás betöltve JSON-ből: " + parts[1]);
+                    state = boardRepo.loadFromText(Path.of(parts[1]));
+                    System.out.println("Állás betöltve TXT-ből: " + parts[1]);
                     continue;
                 }
                 if (parts.length != 3) {
@@ -98,14 +100,14 @@ public class Game {
                 }
 
             } catch (Exception e) {
-                System.out.println("Hiba: " + e.getMessage());
+                log.error("Hiba: {}", e.getMessage());
             }
         }
     }
 
     private BoardState selectInitialBoard(Scanner scanner) {
         System.out.println("\nVálassz pálya betöltési módot:");
-        System.out.println("  1 - Pálya betöltése fájlból (alapértelmezett: board.json)");
+        System.out.println("  1 - Pálya betöltése fájlból (alapértelmezett: board.txt)");
         System.out.println("  2 - Véletlenszerű pálya generálása");
         System.out.print("Választás (1/2): ");
 
@@ -115,12 +117,12 @@ public class Game {
             return boardGenerator.generate6x12Board();
         }
 
-        System.out.print("Fájlnév (nyomj Entert a 'board.json'-hoz): ");
+        System.out.print("Fájlnév (nyomj Entert a 'board.txt'-hez): ");
         String fileName = scanner.nextLine().trim();
         if (fileName.isEmpty()) {
-            fileName = "board.json";
+            fileName = "board.txt";
         }
-        return jsonRepo.loadOrDefault(Path.of(fileName));
+        return boardRepo.loadOrDefault(Path.of(fileName));
     }
 
     private void handleWin(String winnerName) {

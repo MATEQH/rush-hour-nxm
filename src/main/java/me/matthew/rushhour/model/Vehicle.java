@@ -1,17 +1,13 @@
 package me.matthew.rushhour.model;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.Builder;
-import lombok.extern.jackson.Jacksonized;
 
 import java.util.ArrayList;
 import java.util.List;
 
 @Builder(toBuilder = true)
-@Jacksonized
 public record Vehicle(char id, Coordinate start, int length, Orientation orientation) {
 
-    @JsonIgnore
     public List<Coordinate> getOccupiedCoordinates() {
         List<Coordinate> coords = new ArrayList<>();
         for (int i = 0; i < length; i++) {
