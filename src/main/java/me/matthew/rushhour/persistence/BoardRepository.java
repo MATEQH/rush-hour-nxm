@@ -7,7 +7,10 @@ import me.matthew.rushhour.model.ExitPoint;
 import me.matthew.rushhour.model.Orientation;
 import me.matthew.rushhour.model.Vehicle;
 
+import java.io.BufferedReader;
 import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -19,23 +22,48 @@ import java.util.Map;
 @Slf4j
 public class BoardRepository {
 
+    private static final String DEFAULT_BOARD_RESOURCE = "/board.txt";
+
+    public BoardState loadDefaultFromResources() {
+        try (InputStream is = getClass().getResourceAsStream(DEFAULT_BOARD_RESOURCE)) {
+            if (is == null) {
+                log.warn("Nem található a beépített {} erőforrás, beégetett 6x12-es pálya indul.", DEFAULT_BOARD_RESOURCE);
+                return createDefault6x12Board();
+            }
+            List<String> lines = new BufferedReader(new InputStreamReader(is, StandardCharsets.UTF_8))
+                    .lines()
+                    .toList();
+            BoardState state = parseLines(lines);
+            log.info("Alapértelmezett pálya betöltve a JAR erőforrásokból ({})", DEFAULT_BOARD_RESOURCE);
+            return state;
+        } catch (Exception e) {
+            log.error("Hiba a beépített pálya beolvasásakor, beégetett pálya indul: {}", e.getMessage());
+            return createDefault6x12Board();
+        }
+    }
+
     public BoardState loadOrDefault(Path path) {
         if (Files.exists(path)) {
             try {
                 return loadFromText(path);
             } catch (Exception e) {
-                log.error("Nem sikerült beolvasni a TXT pályát, alapértelmezett indul: {}", e.getMessage());
+                log.error("Nem sikerült beolvasni a külső TXT pályát ({}), alapértelmezett indul: {}", path, e.getMessage());
             }
         } else {
-            log.warn("Nem található {}, alapértelmezett 6x12-es pálya indul", path);
+            log.warn("Nem található külső fájl: {}, alapértelmezett pálya indul.", path.toAbsolutePath());
         }
 
-        return createDefault6x12Board();
+        return loadDefaultFromResources();
     }
 
     public BoardState loadFromText(Path path) throws IOException {
         List<String> lines = Files.readAllLines(path, StandardCharsets.UTF_8);
+        BoardState state = parseLines(lines);
+        log.info("Pálya betöltve külső TXT fájlból: {}", path);
+        return state;
+    }
 
+    private BoardState parseLines(List<String> lines) {
         Integer rows = null;
         Integer cols = null;
         ExitPoint humanExit = null;
@@ -79,16 +107,13 @@ public class BoardRepository {
             throw new IllegalArgumentException("Hiányzik a kötelező SIZE sor a TXT fájlból!");
         }
 
-        BoardState state = BoardState.builder()
+        return BoardState.builder()
                 .rows(rows)
                 .cols(cols)
                 .vehicles(vehicles)
                 .humanExit(humanExit)
                 .aiExit(aiExit)
                 .build();
-
-        log.info("Pálya betöltve TXT fájlból: {}", path);
-        return state;
     }
 
     public void saveToText(BoardState state, Path path) throws IOException {
